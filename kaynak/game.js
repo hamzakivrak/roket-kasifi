@@ -720,7 +720,9 @@ $('cmd').onclick=command;
 
 /* ================= UYGULAMA OLARAK YÜKLEME ================= */
 let instEv=null;const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),APP=()=>matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
-function installUi(){const b=$('inst');if(!b)return;b.style.display=APP()?'none':'';b.onclick=async()=>{if(instEv){const e=instEv;instEv=null;e.prompt();const r=await e.userChoice.catch(()=>0);if(r&&r.outcome==='accepted')b.style.display='none';return}
+function goFull(){if(APP()||document.fullscreenElement||document.webkitFullscreenElement)return;const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;try{const r=f&&f.call(e,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}catch(_){}}
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-p],[data-l],#c1'))goFull()},true);
+function installUi(){const b=$('inst');if(!b)return;b.style.display=APP()||window.ASSETS?'none':'';b.onclick=async()=>{if(instEv){const e=instEv;instEv=null;e.prompt();const r=await e.userChoice.catch(()=>0);if(r&&r.outcome==='accepted')b.style.display='none';return}
  $('mt').innerHTML=IOS?'Safari\'de alttaki <b>Paylaş</b> simgesine (⬆️) dokun, sonra <b>Ana Ekrana Ekle</b>\'yi seç.':'Chrome\'da sağ üstteki <b>⋮</b> menüsünden <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>\'yi seç.'}}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;installUi()});addEventListener('appinstalled',()=>{instEv=null;const b=$('inst');if(b)b.style.display='none'});
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const had=navigator.serviceWorker?.controller;navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(!had)return;if(!playing)location.reload();else toast('✨ Yeni sürüm hazır, oyunu kapatıp açınca gelir.',3500)})}

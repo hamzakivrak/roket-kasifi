@@ -14,10 +14,11 @@ let seed=11;export const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 /* ---------- yükleme ---------- */
 const MODELSRC=['hero','tom','ali','anna','maria','mum','cow','horse','deer','fox','donkey','shibainu','cat','fish','capybara','sheep','duck','rabbit','chicken','chair','sofa','books','plant','plant2','shelf','wardrobe','frame','bench','table','picnic'];
 const TEXSRC=['grass','cobble','slab','roof','bark','planks','paving','oak','brick','plaster','clay','tile','carpet','linen'];
+const U=p=>(window.ASSETS&&window.ASSETS[p])||p; /* tek dosyalık sürümde veriler sayfanın içinde */
 export async function load(onP){
  const gl=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),tl=new THREE.TextureLoader();let n=0;const all=MODELSRC.length+TEXSRC.length*2,tick=()=>onP(++n/all);
- await Promise.all([...MODELSRC.map(k=>gl.loadAsync(`a/${k}.glb`).then(g=>{A[k]=g;tick()})),
-  ...TEXSRC.flatMap(k=>['c','n'].map(c=>tl.loadAsync(`a/${k}_${c}.webp`).then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(c==='c')t.colorSpace=THREE.SRGBColorSpace;TX[k+'_'+c]=t;tick()})))]);
+ await Promise.all([...MODELSRC.map(k=>gl.loadAsync(U(`a/${k}.glb`)).then(g=>{A[k]=g;tick()})),
+  ...TEXSRC.flatMap(k=>['c','n'].map(c=>tl.loadAsync(U(`a/${k}_${c}.webp`)).then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(c==='c')t.colorSpace=THREE.SRGBColorSpace;TX[k+'_'+c]=t;tick()})))]);
  for(const k of['hero','tom','ali','anna','maria','mum','cow','horse','deer','fox','donkey','shibainu','cat'])smooth(A[k].scene);
  for(const k in A)A[k].scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const m=o.material;if(m.metalness>.5&&!m.metalnessMap)m.metalness=.3;if(!m.map&&!m.vertexColors){m.roughness=/skin/i.test(m.name)?.55:/eye/i.test(m.name)?.15:.78}if(m.vertexColors)m.roughness=.82}});
 }
