@@ -512,8 +512,8 @@ const modal=h=>{$('card').innerHTML=h;$('cover').classList.add('show')};
 function home(){
  playing=false;busy=true;document.body.classList.remove('play');$('sheet').classList.remove('show');stopRec();
  modal(`<div style="font-size:56px">🏝️</div><div class="word">Kelime Adası</div><p class="q">Adayı gez, İngilizce konuş, görevleri çöz ve kupaları topla!</p>
- <button class="orange" data-p="kucuk">🐣 Küçük Kaşif</button><button class="purple" data-p="buyuk">🦉 Büyük Kaşif</button><br><button class="gray small" id="test">🎤 Mikrofon testi</button><div id="mt" class="q"></div>${SR?'':'<p class="q">⚠️ Bu tarayıcıda ses tanıma yok. Chrome veya Safari ile açın.</p>'}`);
- $('test').onclick=micTest;
+ <button class="orange" data-p="kucuk">🐣 Küçük Kaşif</button><button class="purple" data-p="buyuk">🦉 Büyük Kaşif</button><br><button class="gray small" id="test">🎤 Mikrofon testi</button><button class="green small" id="inst" style="display:none">📲 Uygulamayı yükle</button><div id="mt" class="q"></div>${SR?'':'<p class="q">⚠️ Bu tarayıcıda ses tanıma yok. Chrome veya Safari ile açın.</p>'}`);
+ $('test').onclick=micTest;installUi();
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{stopRec();player=b.dataset.p;const s=store.get();save=s&&s.words?s:fresh();save.tro=save.tro||[];save.level=save.level||'roket';save.d=save.d||{};save.st=save.st||0;beep([520,780]);music();save.girl===undefined?avatar(levelMenu):levelMenu()});
 }
 function start(greet){
@@ -717,6 +717,13 @@ function command(){if(busy)return;busy=true;modal(`<div class="word" style="font
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=CMD[b.dataset.c];say(c.en);if(!SR){end();petDo(c.id)}});if(!SR)return;
  $('mic').onclick=()=>{if(rec){try{rec.stop()}catch(e){}return}if(synth)synth.cancel();let heard=[],er='';rec=new SR();rec.lang='en-US';rec.maxAlternatives=8;rec.interimResults=false;rec.onresult=e=>{heard=Array.from(e.results[0]).map(a=>a.transcript);const c=CMD.find(c=>matches(c,heard));if(c){end();petDo(c.id);toast(`🐹 ${c.en}!`)}};rec.onerror=e=>er=e.error;rec.onend=()=>{rec=null;if($('mic'))$('mic').classList.remove('on');if($('msg'))$('msg').textContent=heard.length?`"${norm(heard[0])}" duydum. Tekrar dene!`:micError(er)};try{rec.start();$('mic').classList.add('on');$('msg').textContent='👂 Dinliyorum...'}catch(e){rec=null}}}
 $('cmd').onclick=command;
+
+/* ================= UYGULAMA OLARAK YÜKLEME ================= */
+let instEv=null;const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),APP=()=>matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
+function installUi(){const b=$('inst');if(!b)return;b.style.display=APP()?'none':'';b.onclick=async()=>{if(instEv){const e=instEv;instEv=null;e.prompt();const r=await e.userChoice.catch(()=>0);if(r&&r.outcome==='accepted')b.style.display='none';return}
+ $('mt').innerHTML=IOS?'Safari\'de alttaki <b>Paylaş</b> simgesine (⬆️) dokun, sonra <b>Ana Ekrana Ekle</b>\'yi seç.':'Chrome\'da sağ üstteki <b>⋮</b> menüsünden <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>\'yi seç.'}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;installUi()});addEventListener('appinstalled',()=>{instEv=null;const b=$('inst');if(b)b.style.display='none'});
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const had=navigator.serviceWorker?.controller;navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(!had)return;if(!playing)location.reload();else toast('✨ Yeni sürüm hazır, oyunu kapatıp açınca gelir.',3500)})}
 
 /* ================= BAŞLAT ================= */
 const TEST=/test/.test(location.search);let mapT=0;
